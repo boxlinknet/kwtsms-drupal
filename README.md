@@ -29,7 +29,7 @@ free API testing and credits that do not expire.
 **Notifications**
 - User registration SMS to customers and admins
 - Admin alerts for new user registrations
-- Commerce order notifications: order placed, status updates, payment confirmations (via submodule)
+- Commerce order notifications: order placed, completed and canceled, each with its own switch (via submodule)
 - Commerce low stock alerts to admins when product stock drops below threshold
 - Commerce shipping status update notifications to customers
 - Commerce abandoned cart SMS reminders via cron
@@ -77,6 +77,13 @@ For Commerce order notifications:
 ```bash
 drush en kwtsms_commerce
 ```
+
+Order SMS go to the phone number in a field with the machine name `field_phone`. The module does not create this field. Add it yourself, as a Telephone or Text (plain) field:
+
+- on the Customer profile type (`/admin/config/people/profile-types/manage/customer/fields`), read first, or
+- on the user account (`/admin/config/people/accounts/fields`), used when the billing profile has no number.
+
+Without `field_phone`, no customer SMS is sent; admin alerts still go to the admin numbers.
 
 ## Configuration
 

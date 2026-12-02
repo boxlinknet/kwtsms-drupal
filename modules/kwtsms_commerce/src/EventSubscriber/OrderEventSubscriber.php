@@ -63,6 +63,13 @@ class OrderEventSubscriber implements EventSubscriberInterface {
    *   The workflow transition event.
    */
   public function onOrderPlaced(WorkflowTransitionEvent $event): void {
+    // 2026-12-02 07:47 +03: honour the "Order placed" switch on the
+    // Integrations page (saved but never read before, so the SMS went out
+    // even when it was off). Covers the customer and the admin SMS. Task #1953.
+    if (!$this->configFactory->get('kwtsms.settings')->get('commerce_order_placed')) {
+      return;
+    }
+
     /** @var \Drupal\commerce_order\Entity\OrderInterface $order */
     $order = $event->getEntity();
 
@@ -103,6 +110,19 @@ class OrderEventSubscriber implements EventSubscriberInterface {
   public function onOrderTransition(WorkflowTransitionEvent $event): void {
     /** @var \Drupal\commerce_order\Entity\OrderInterface $order */
     $order = $event->getEntity();
+    $transitionId = $event->getTransition()->getId();
+
+    // 2026-12-02 07:47 +03: honour the "Order completed" (fulfill) and
+    // "Order canceled" (cancel) switches; they were saved but never read.
+    // An unknown transition sends nothing. Task #1953.
+    $switches = [
+      'fulfill' => 'commerce_order_completed',
+      'cancel' => 'commerce_order_canceled',
+    ];
+    $config = $this->configFactory->get('kwtsms.settings');
+    if (!isset($switches[$transitionId]) || !$config->get($switches[$transitionId])) {
+      return;
+    }
 
     $phone = $this->getOrderPhone($order);
 
@@ -118,7 +138,7 @@ class OrderEventSubscriber implements EventSubscriberInterface {
       );
     }
 
-    $transitionId = $event->getTransition()->getId();
+    // 2026-12-02 07:47 +03: $transitionId is now read at the top. Task #1953.
     $this->logger->info('Order @id transitioned via @transition.', [
       '@id' => $order->id(),
       '@transition' => $transitionId,
