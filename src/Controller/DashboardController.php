@@ -58,7 +58,7 @@ class DashboardController extends ControllerBase {
 
     $balanceRaw = $this->gateway->getCachedValue('balance');
     // 2026-12-03 21:59 +03: float, the API may return decimal credits; (int) cut 0.5 to 0 (#2172).
-    $balance    = is_numeric($balanceRaw) ? (float) $balanceRaw : 0;
+    $balance = is_numeric($balanceRaw) ? (float) $balanceRaw : 0;
 
     $username = (string) ($config->get('api_username') ?? '');
     $senderId = (string) ($config->get('sender_id') ?? '');
