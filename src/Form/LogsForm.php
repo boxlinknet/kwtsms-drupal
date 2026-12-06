@@ -64,7 +64,7 @@ class LogsForm extends FormBase {
       '#type'  => 'container',
       '#attributes' => [
         'class' => ['kwtsms-filters-row'],
-        'style' => 'display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;border:1px solid #E4E4E7;border-radius:8px;margin-bottom:20px;background:#fff;',
+        // 2026-12-06 10:00 +03: inline style (hard-coded #E4E4E7 / #fff) moved to .kwtsms-filters-row in css/kwtsms-admin.css so it follows dark mode, #2225.
       ],
     ];
 
